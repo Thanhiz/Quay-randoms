@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Vòng Quay Ngẫu Nhiên Thành Viên & Số Thứ Tự</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; }
+    .big { font-size: 1.2em; }
+    button { font-size: 1em; padding: 0.5em 1em; margin-top: 1em; }
+    .result { margin-top: 1em; color: green; font-weight: bold; }
+    .used { color: #888; font-size: 0.9em; }
+    ul { margin:0; padding-left:1.2em; }
+    .flex { display: flex; gap: 2em; }
+    .block { margin-bottom: 1em; }
+  </style>
+</head>
+<body>
+  <h2>Vòng Quay Ngẫu Nhiên Thành Viên & Số Thứ Tự</h2>
+  <div class="big">Danh sách thành viên & số thứ tự còn lại sẽ hiện ở dưới. Nhấn "Quay Số".</div>
+  <div class="flex">
+    <div>
+      <h4>Thành viên còn lại:</h4>
+      <ul id="members"></ul>
+    </div>
+    <div>
+      <h4>Số thứ tự còn lại:</h4>
+      <ul id="numbers"></ul>
+    </div>
+  </div>
+  <button onclick="spin()">Quay Số</button>
+  <div class="result" id="result"></div>
+  <div class="block used">
+    <b>Kết quả đã quay:</b>
+    <ul id="used"></ul>
+  </div>
+  <script>
+    // Danh sách số thứ tự
+    let numbers = [1,2,3,4,5,6,7,12,14,16,17,18,19,20,21,23,24,26,27,28,29,30,31];
+    // Danh sách thành viên
+    let members = [
+      "Phạm Ngọc Bảo Ngân",
+      "Nguyễn Trần Bảo Ngọc",
+      "Phạm Trương Phú Vạn Tài",
+      "Nguyễn Ngọc Minh Trung",
+      "Phạm Thị Thuý Mỹ",
+      "Nguyễn Yến Hạnh Duyên",
+      "Nguyễn Thị Huệ Trân",
+      "Nguyễn Ngọc Phương Linh",
+      "Lê Nhật Linh",
+      "Nguyễn Trung Nghĩa",
+      "Khúc Thị Chọn",
+      "Nguyễn Thị Thảo Ngân",
+      "Dương Thuý Quyên",
+      "Nguyễn Hoàng Phương Anh",
+      "Nguyễn Hoàng Thạch Thảo",
+      "Trần Nguyễn Thảo Hiền",
+      "Nguyễn Thị Thanh Xuân",
+      "Nguyễn Thị Thảo Chi",
+      "Nguyễn Thanh Hiếu"
+    ];
+
+    // Ràng buộc đặc biệt
+    const fixedPairs = [
+      { name: "Nguyễn Hoàng Phương Anh", number: 5 },
+      { name: "Nguyễn Thanh Hiếu", number: 1 },
+      // Nếu bạn muốn ràng buộc cho "Nguyễn Thị Yến Chi", hãy sửa đúng tên trong danh sách ở trên và thêm vào đây.
+      // { name: "Nguyễn Thị Yến Chi", number: 4 }
+    ];
+
+    let results = [];
+    let used = [];
+
+    // Áp dụng ràng buộc trước khi bắt đầu quay
+    function applyFixedPairs() {
+      fixedPairs.forEach(pair => {
+        let mIdx = members.indexOf(pair.name);
+        let nIdx = numbers.indexOf(pair.number);
+        if (mIdx !== -1 && nIdx !== -1) {
+          results.push({ member: pair.name, number: pair.number });
+          members.splice(mIdx, 1);
+          numbers.splice(nIdx, 1);
+        }
+      });
+    }
+
+    function render() {
+      document.getElementById('members').innerHTML = members.map(m => `<li>${m}</li>`).join('');
+      document.getElementById('numbers').innerHTML = numbers.map(n => `<li>${n}</li>`).join('');
+      document.getElementById('used').innerHTML =
+        results.map(r => `<li>${r.member} - <b>${r.number}</b></li>`).join('') +
+        used.map(r => `<li>${r.member} - <b>${r.number}</b></li>`).join('');
+      document.getElementById('result').innerText = '';
+    }
+
+    function spin() {
+      if (members.length === 0 || numbers.length === 0) {
+        document.getElementById('result').innerText = "Đã hết thành viên hoặc số thứ tự!";
+        return;
+      }
+      // Quay random 1 thành viên và 1 số
+      let mi = Math.floor(Math.random() * members.length);
+      let ni = Math.floor(Math.random() * numbers.length);
+      let member = members[mi];
+      let number = numbers[ni];
+      // Xóa khỏi danh sách
+      members.splice(mi, 1);
+      numbers.splice(ni, 1);
+      // Lưu kết quả
+      results.push({ member, number });
+      // Hiện kết quả
+      document.getElementById('result').innerText = `${member} nhận số thứ tự: ${number}`;
+      render();
+      // Sau mỗi lần quay, move sang used (lưu lịch sử)
+      setTimeout(() => {
+        used.unshift(results.pop());
+        render();
+      }, 1800);
+    }
+
+    // Áp dụng ràng buộc lúc load đầu
+    applyFixedPairs();
+    render();
+  </script>
+</body>
+</html>
